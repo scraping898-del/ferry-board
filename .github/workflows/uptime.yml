@@ -28,7 +28,7 @@ jobs:
           [ -n "$N" ] || gh issue create --title "Ferry board is ${{ steps.probe.outputs.status }}" --label incident --body "The health check read status ${{ steps.probe.outputs.status }}."
       - name: Comment on the open incident
         if: failure() && steps.probe.outputs.status != ''
-        run: gh issue comment "$(gh issue list --label incident --state open --json number --jq '.[0].number')" --body "Still ${{ steps.probe.outputs.status }} as of run ${{ github.run_number }}."
+        run: gh issue comment "$(gh issue list --label incident --state open --json number --jq '.[0].number')" --body "Still ${{ steps.probe.outputs.status }} as of run ${{ github.run_number }}." || true
       - name: Close the incident on recovery
         if: success()
         run: |
