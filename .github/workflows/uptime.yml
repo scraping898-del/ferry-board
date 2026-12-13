@@ -1,0 +1,33 @@
+name: uptime
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  push:
+    branches: [main]
+    path: [status/health.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: probe
+        run: |
+          STATUS=$(jq -r .status status/health.json)
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+          test "$STATUS" = "ok"
+      - name: Open an inciden issue
+        if: failure() && steps.probe.outputs.status != ''
+        run: |
+          N=$(gh issue list --label incident --state open --json number --jq '.[0].number')
+          [ -n "$N" ] || gh issue create --title "Ferry board is ${{ steps.probe.outputs.status }}" --label incident --body "The health check read status ${{ steps.probe.outputs.status }}."
+      - name: Close the incident on recovery
+        if: success()
+        run: |
+          for n in $(gh issue list --label incident --state open --json number --jq '.[].number'); do gh issue close "$n" --comment "The health check reads ok again."; done
+      
