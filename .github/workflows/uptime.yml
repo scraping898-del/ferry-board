@@ -4,7 +4,7 @@ on:
     - cron: "*/30 * * * *"
   push:
     branches: [main]
-    path: [status/health.json]
+    paths: [status/health.json]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
           STATUS=$(jq -r .status status/health.json)
           echo "status=$STATUS" >> "$GITHUB_OUTPUT"
           test "$STATUS" = "ok"
-      - name: Open an inciden issue
+      - name: Open an incident issue
         if: failure() && steps.probe.outputs.status != ''
         run: |
           N=$(gh issue list --label incident --state open --json number --jq '.[0].number')
