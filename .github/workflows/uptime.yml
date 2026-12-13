@@ -30,4 +30,5 @@ jobs:
         if: success()
         run: |
           for n in $(gh issue list --label incident --state open --json number --jq '.[].number'); do gh issue close "$n" --comment "The health check reads ok again."; done
-      
+      - if: always()
+        run: echo "Status read as ${{ steps.probe.outputs.status }}" >> "$GITHUB_STEP_SUMMARY"
